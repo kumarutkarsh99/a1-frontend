@@ -1,114 +1,83 @@
-"use client";
-
+// src/components/footer.tsx
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MapPin, Phone, Mail } from "lucide-react";
+import { getSettingsData } from "@/lib/api";
+import Link from "next/link";
 
-export default function Footer() {
+export default async function Footer() {
+  const data = await getSettingsData();
+
+  if (!data) {
+    return null;
+  }
+
   return (
-    <div>
-      {/* Footer */}
-      <footer className="bg-slate-800 text-white py-16 px-4">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-            <div>
-              <h3 className="text-2xl font-bold mb-4 text-teal-400">
-                TalentConnect
-              </h3>
-              <p className="text-slate-300 mb-6">
-                Connecting exceptional talent with outstanding opportunities
-                across industries.
-              </p>
-              <div className="space-y-2">
-                <div className="flex items-center text-slate-300">
-                  <Phone className="h-4 w-4 mr-2 text-teal-400" />
-                  +1 (555) 123-4567
-                </div>
-                <div className="flex items-center text-slate-300">
-                  <Mail className="h-4 w-4 mr-2 text-teal-400" />
-                  hello@talentconnect.com
-                </div>
-                <div className="flex items-center text-slate-300">
-                  <MapPin className="h-4 w-4 mr-2 text-teal-400" />
-                  123 Business Ave, Suite 100
-                </div>
+    <footer className="bg-slate-800 text-white py-16 px-4">
+      <div className="container mx-auto px-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+          <div>
+            <h3 className="text-2xl font-bold mb-4 text-teal-400">
+              {data.footerBrandName}
+            </h3>
+            <p className="text-slate-300 mb-6">{data.footerTagline}</p>
+            <div className="space-y-2">
+              <div className="flex items-center text-slate-300">
+                <Phone className="h-4 w-4 mr-2 text-teal-400" />
+                {data.footerPhone}
               </div>
-            </div>
-
-            <div>
-              <h4 className="text-lg font-semibold mb-4">For Employers</h4>
-              <ul className="space-y-2 text-slate-300">
-                <li>
-                  <a href="#" className="hover:text-teal-400 transition-colors">
-                    Post a Job
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-teal-400 transition-colors">
-                    Browse CVs
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-teal-400 transition-colors">
-                    Pricing
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-teal-400 transition-colors">
-                    Success Stories
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-lg font-semibold mb-4">For Job Seekers</h4>
-              <ul className="space-y-2 text-slate-300">
-                <li>
-                  <a href="#" className="hover:text-teal-400 transition-colors">
-                    Browse Jobs
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-teal-400 transition-colors">
-                    Upload CV
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-teal-400 transition-colors">
-                    Career Advice
-                  </a>
-                </li>
-                <li>
-                  <a href="#" className="hover:text-teal-400 transition-colors">
-                    Salary Guide
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="text-lg font-semibold mb-4">Stay Updated</h4>
-              <p className="text-slate-300 mb-4">
-                Get the latest job market insights and career tips.
-              </p>
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Enter your email"
-                  className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
-                />
-                <Button className="bg-teal-600 hover:bg-teal-700">
-                  Subscribe
-                </Button>
+              <div className="flex items-center text-slate-300">
+                <Mail className="h-4 w-4 mr-2 text-teal-400" />
+                {data.footerEmail}
+              </div>
+              <div className="flex items-center text-slate-300">
+                <MapPin className="h-4 w-4 mr-2 text-teal-400" />
+                {data.footerAddress}
               </div>
             </div>
           </div>
 
-          <div className="border-t border-slate-700 pt-8 text-center text-slate-400">
-            <p>&copy; 2023 TalentConnect. All rights reserved.</p>
+          {data.footerLinkColumns?.map((column: any) => (
+            <div key={column.title}>
+              <h4 className="text-lg font-semibold mb-4">{column.title}</h4>
+              <ul className="space-y-2 text-slate-300">
+                {column.links?.map((link: any) => (
+                  <li key={link.text}>
+                    <Link
+                      href={link.url}
+                      className="hover:text-teal-400 transition-colors"
+                    >
+                      {link.text}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <div>
+            <h4 className="text-lg font-semibold mb-4">
+              {data.footerNewsletterTitle}
+            </h4>
+            <p className="text-slate-300 mb-4">
+              {data.footerNewsletterSubtitle}
+            </p>
+            <div className="flex gap-2">
+              <Input
+                placeholder="Enter your email"
+                className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
+              />
+              <Button className="bg-teal-600 hover:bg-teal-700">
+                Subscribe
+              </Button>
+            </div>
           </div>
         </div>
-      </footer>
-    </div>
+
+        <div className="border-t border-slate-700 pt-8 text-center text-slate-400">
+          <p>{data.copyrightText}</p>
+        </div>
+      </div>
+    </footer>
   );
 }

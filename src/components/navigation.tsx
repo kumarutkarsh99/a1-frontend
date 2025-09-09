@@ -55,17 +55,9 @@ export default function Navigation() {
       },
       { href: "/employers", label: "For Companies", icon: Building },
       {
-        href: "/jobseekers",
+        href: "/jobseekers/career-services",
         label: "For Talent",
-        icon: Users,
-        children: [
-          { href: "/jobs", label: "Find Jobs", icon: Search },
-          {
-            href: "/jobseekers/career-services",
-            label: "Career Services",
-            icon: BookOpen,
-          },
-        ],
+        icon: BookOpen,
       },
       { href: "/about", label: "About Us", icon: Info },
       { href: "/blog", label: "Blog", icon: BookOpen },
@@ -79,7 +71,6 @@ export default function Navigation() {
       ? pathname === "/"
       : pathname === href || pathname.startsWith(href + "/");
 
-  // Prefetch on mobile open
   useEffect(() => {
     if (isOpen) navItems.forEach((item) => router.prefetch(item.href));
   }, [isOpen, navItems, router]);

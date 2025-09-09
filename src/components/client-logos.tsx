@@ -1,68 +1,67 @@
+// src/components/ClientLogos.tsx
 "use client";
 
 import { motion } from "framer-motion";
+import Image from "next/image";
 
-export default function ClientLogos() {
-  const clients = [
-    { name: "TechCorp", logo: "/placeholder.svg?height=60&width=120" },
-    { name: "StartupXYZ", logo: "/placeholder.svg?height=60&width=120" },
-    { name: "Enterprise Inc", logo: "/placeholder.svg?height=60&width=120" },
-    { name: "Innovation Labs", logo: "/placeholder.svg?height=60&width=120" },
-    { name: "Design Studio", logo: "/placeholder.svg?height=60&width=120" },
-    { name: "Cloud Solutions", logo: "/placeholder.svg?height=60&width=120" },
-    { name: "Data Systems", logo: "/placeholder.svg?height=60&width=120" },
-    { name: "Growth Corp", logo: "/placeholder.svg?height=60&width=120" },
-    { name: "Future Tech", logo: "/placeholder.svg?height=60&width=120" },
-    { name: "Digital Works", logo: "/placeholder.svg?height=60&width=120" },
-  ];
+interface Logo {
+  name: string;
+  logo?: {
+    asset: {
+      url: string;
+    };
+  };
+}
+interface ClientLogosProps {
+  title?: string;
+  subtitle?: string;
+  logos?: Logo[];
+}
 
-  // Duplicate the array to create seamless loop
-  const duplicatedClients = [...clients, ...clients];
+export default function ClientLogos({
+  title,
+  subtitle,
+  logos = [],
+}: ClientLogosProps) {
+  if (!logos || logos.length === 0) {
+    return null;
+  }
+
+  const duplicatedLogos = [...logos, ...logos];
 
   return (
     <section className="py-16 bg-white border-t border-slate-100">
       <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-12"
-        >
-          <h2 className="text-2xl font-bold text-slate-800 mb-4">
-            Trusted by Leading Companies
-          </h2>
-          <p className="text-slate-600 max-w-2xl mx-auto">
-            We're proud to partner with innovative companies across various
-            industries.
-          </p>
-        </motion.div>
-
-        <div className="relative overflow-hidden">
+        <div className="text-center mb-12">
+          <h2 className="text-2xl font-bold text-slate-800 mb-4">{title}</h2>
+          <p className="text-slate-600 max-w-2xl mx-auto">{subtitle}</p>
+        </div>
+        <div className="relative overflow-hidden group">
           <motion.div
-            className="flex space-x-12"
-            animate={{
-              x: [0, -50 * clients.length + "%"],
-            }}
-            transition={{
-              x: {
-                repeat: Number.POSITIVE_INFINITY,
-                repeatType: "loop",
-                duration: 30,
-                ease: "linear",
-              },
-            }}
+            className="flex"
+            animate={{ x: ["0%", "-100%"] }}
+            transition={{ ease: "linear", duration: 40, repeat: Infinity }}
           >
-            {duplicatedClients.map((client, index) => (
+            {duplicatedLogos.map((client, index) => (
               <div
                 key={`${client.name}-${index}`}
-                className="flex-shrink-0 flex items-center justify-center w-32 h-16 grayscale hover:grayscale-0 transition-all duration-300"
+                className="flex-shrink-0 flex items-center justify-center w-48 mx-6"
               >
-                <div className="w-36 h-12 bg-slate-200 rounded flex items-center justify-center">
-                  <span className="text-slate-600 font-semibold text-sm">
-                    {client.name}
-                  </span>
-                </div>
+                {client.logo?.asset?.url ? (
+                  <Image
+                    src={client.logo.asset.url}
+                    alt={client.name}
+                    width={150}
+                    height={60}
+                    className="object-contain h-16 w-auto grayscale group-hover:grayscale-0 transition-all duration-300"
+                  />
+                ) : (
+                  <div className="w-36 h-12 bg-slate-200 rounded flex items-center justify-center">
+                    <span className="text-slate-600 font-semibold text-sm">
+                      {client.name}
+                    </span>
+                  </div>
+                )}
               </div>
             ))}
           </motion.div>

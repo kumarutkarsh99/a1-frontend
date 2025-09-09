@@ -1,10 +1,11 @@
 // src/app/layout.tsx
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Navigation from "@/components/navigation"; // adjust path if needed
+import Navigation from "@/components/navigation";
 import Footer from "@/components/footer";
 import "./globals.css";
 import { Toaster } from "sonner";
+import GTM from "@/components/GTM";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,6 +18,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("http://localhost:8080"),
+
   title: "A1 Selectors",
   description: "Connecting top talent with top employers",
 };
@@ -31,10 +34,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 text-gray-800`}
       >
-        {/* Navigation stays consistent across all pages */}
+        <GTM />
         <Navigation />
 
-        {/* Main content area */}
         <Toaster richColors position="top-right" />
         <main>{children}</main>
 

@@ -1,7 +1,5 @@
-"use client";
-
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+// src/app/page.tsx
+import { getHomepageData } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -24,309 +22,155 @@ import {
   Briefcase,
   Award,
   FileText,
+  Shield,
+  Clock,
+  Globe,
+  Target,
+  Zap,
 } from "lucide-react";
 import ClientLogos from "@/components/client-logos";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Shield, Clock, Globe, Target, Zap } from "lucide-react";
-import { useRouter } from "next/navigation";
+import TestimonialCarousel from "@/components/TestimonialCarousel";
+import Link from "next/link";
+import { Metadata } from "next";
 
-const features = [
-  {
-    icon: Shield,
-    title: "Verified Profiles",
-    description:
-      "All candidates undergo thorough background checks and skill verification",
-    badge: "Security",
-  },
-  {
-    icon: Clock,
-    title: "Fast Turnaround",
-    description:
-      "Average placement time of 2-3 weeks with our streamlined process",
-    badge: "Speed",
-  },
-  {
-    icon: Globe,
-    title: "Global Reach",
-    description:
-      "Access to talent pools across 50+ countries and major tech hubs",
-    badge: "Scale",
-  },
-  {
-    icon: Target,
-    title: "Precision Matching",
-    description: "AI-powered algorithms ensure perfect skill and culture fit",
-    badge: "Accuracy",
-  },
-  {
-    icon: Users,
-    title: "Dedicated Support",
-    description:
-      "Personal account managers for ongoing relationship management",
-    badge: "Service",
-  },
-  {
-    icon: Zap,
-    title: "Real-time Updates",
-    description:
-      "Live dashboard with application status and candidate pipeline",
-    badge: "Technology",
-  },
-];
-
-const stats = [
-  {
-    icon: Users,
-    number: "10,000+",
-    label: "Active Candidates",
-    description: "Skilled professionals ready for opportunities",
-  },
-  {
-    icon: Briefcase,
-    number: "2,500+",
-    label: "Jobs Placed",
-    description: "Successful placements across industries",
-  },
-  {
-    icon: Building,
-    number: "500+",
-    label: "Partner Companies",
-    description: "Trusted employers worldwide",
-  },
-  {
-    icon: Award,
-    number: "98%",
-    label: "Success Rate",
-    description: "Client satisfaction and retention",
-  },
-];
-
-const testimonials = [
-  {
-    name: "Sarah Johnson",
-    role: "HR Director",
-    company: "TechCorp",
-    avatar: "/placeholder.svg?height=40&width=40",
-    content:
-      "TalentBridge helped us find exceptional developers in record time. Their screening process is thorough and the quality of candidates is outstanding.",
-    rating: 5,
-  },
-  {
-    name: "Michael Chen",
-    role: "Software Engineer",
-    company: "Startup Inc",
-    avatar: "/placeholder.svg?height=40&width=40",
-    content:
-      "I found my dream job through TalentBridge. The process was smooth and the team was incredibly supportive throughout my job search.",
-    rating: 5,
-  },
-  {
-    name: "Emily Rodriguez",
-    role: "Product Manager",
-    company: "Innovation Labs",
-    avatar: "/placeholder.svg?height=40&width=40",
-    content:
-      "The platform made it easy to connect with top talent. We've hired 5 amazing team members through TalentBridge in the past year.",
-    rating: 5,
-  },
-  {
-    name: "David Kim",
-    role: "Frontend Developer",
-    company: "Design Studio",
-    avatar: "/placeholder.svg?height=40&width=40",
-    content:
-      "Professional service and great results. TalentBridge understood exactly what I was looking for in my next role.",
-    rating: 5,
-  },
-];
-
-const fadeInUp = {
-  initial: { opacity: 0, y: 60 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6 },
+const iconMap: { [key: string]: React.ElementType } = {
+  Code,
+  Calculator,
+  Users,
+  Heart,
+  Shield,
+  Clock,
+  Globe,
+  Target,
+  Zap,
+  Briefcase,
+  Building,
+  Award,
 };
 
-const staggerContainer = {
-  animate: {
-    transition: {
-      staggerChildren: 0.1,
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await getHomepageData();
+
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: data.faqs?.map((faq: any) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  };
+
+  return {
+    title: data.seo?.metaTitle,
+    description: data.seo?.metaDescription,
+    alternates: {
+      canonical: data.seo?.canonicalUrl || undefined,
     },
-  },
-};
+    openGraph: {
+      title: data.seo?.metaTitle,
+      description: data.seo?.metaDescription,
+      images: [data.seo?.ogImage?.asset.url || ""],
+    },
+    other: {
+      'script[type="application/ld+json"]': JSON.stringify(faqSchema),
+    },
+  };
+}
 
-export default function HomePage() {
-  const router = useRouter();
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentIndex((prevIndex) => (prevIndex + 1) % testimonials.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
+export default async function HomePage() {
+  const data = await getHomepageData();
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Hero Section */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-teal-50 via-white to-slate-50">
-        <div className="absolute inset-0 bg-gradient-to-r from-teal-500/10 to-slate-600/10"></div>
-        <motion.div
-          className="absolute inset-0"
-          animate={{
-            background: [
-              "radial-gradient(circle at 20% 50%, rgba(20, 184, 166, 0.1) 0%, transparent 50%)",
-              "radial-gradient(circle at 80% 20%, rgba(71, 85, 105, 0.1) 0%, transparent 50%)",
-              "radial-gradient(circle at 40% 80%, rgba(20, 184, 166, 0.1) 0%, transparent 50%)",
-            ],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Number.POSITIVE_INFINITY,
-            repeatType: "reverse",
-          }}
-        />
-
         <div className="container mx-auto px-4 text-center relative z-10">
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            className="max-w-4xl mx-auto"
-          >
-            <motion.h1
-              variants={fadeInUp}
-              className="text-5xl md:text-7xl font-bold text-slate-800 mb-6"
-            >
-              Find Top Tech Talent or Your{" "}
-              <span className="text-teal-600">Dream Job</span>
-            </motion.h1>
-
-            <motion.p
-              variants={fadeInUp}
-              className="text-xl md:text-2xl text-slate-600 mb-8 max-w-2xl mx-auto"
-            >
-              We connect growing companies with skilled professionals across
-              industries.
-            </motion.p>
-
-            <motion.div
-              variants={fadeInUp}
-              className="flex flex-col sm:flex-row gap-4 justify-center"
-            >
+          <div className="max-w-4xl mx-auto">
+            <h1 className="text-5xl md:text-7xl font-bold text-slate-800 mb-6">
+              {data.heroTitle}
+            </h1>
+            <p className="text-xl md:text-2xl text-slate-600 mb-8 max-w-2xl mx-auto">
+              {data.heroSubtitle}
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button
                 size="lg"
-                onClick={() => router.push("/employers/formpage")}
-                className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-3 text-lg cursor-pointer"
+                asChild
+                className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-3 text-lg"
               >
-                <FileText className="h-5 w-5" />
-                Hire Talent
+                <Link href="/employers/formpage">
+                  <FileText className="h-5 w-5 mr-2" />
+                  Hire Talent
+                </Link>
               </Button>
               <Button
                 size="lg"
                 variant="outline"
-                onClick={() => router.push("/jobseekers/formpage")}
-                className="border-teal-600 text-teal-600 hover:bg-teal-50 px-8 py-3 text-lg bg-transparent cursor-pointer"
+                asChild
+                className="border-teal-600 text-teal-600 hover:bg-teal-50 px-8 py-3 text-lg bg-transparent"
               >
-                <Upload className="h-5 w-5" />
-                Get Hired
+                <Link href="/jobseekers/formpage">
+                  <Upload className="h-5 w-5 mr-2" />
+                  Get Hired
+                </Link>
               </Button>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="py-20 bg-teal-600">
         <div className="container">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
+          <div className="text-center mb-16">
             <h2 className="text-3xl font-bold text-white sm:text-4xl">
-              Our Impact in Numbers
+              {data.impactTitle}
             </h2>
-            <p className="mt-4 text-lg text-teal-100">
-              Trusted by thousands of professionals and companies worldwide
-            </p>
-          </motion.div>
-
+            <p className="mt-4 text-lg text-teal-100">{data.impactSubtitle}</p>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: index * 0.1 }}
-                viewport={{ once: true }}
-                className="text-center text-white"
-              >
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/20">
-                  <stat.icon className="h-8 w-8" />
+            {data.stats?.map((stat: any) => {
+              const Icon = iconMap[stat.label.split(" ")[0]] || Award;
+              return (
+                <div key={stat.label} className="text-center text-white">
+                  <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/20">
+                    <Icon className="h-8 w-8" />
+                  </div>
+                  <div className="text-4xl font-bold mb-2">{stat.number}</div>
+                  <div className="text-xl font-semibold mb-2">{stat.label}</div>
+                  <div className="text-sm text-teal-100">
+                    {stat.description}
+                  </div>
                 </div>
-                <div className="text-4xl font-bold mb-2">{stat.number}</div>
-                <div className="text-xl font-semibold mb-2">{stat.label}</div>
-                <div className="text-sm text-teal-100">{stat.description}</div>
-              </motion.div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Categories Section */}
       <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
+          <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-slate-800 mb-4">
-              Our Specializations
+              {data.specializationsTitle}
             </h2>
             <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-              We specialize in connecting talent across various industries with
-              precision and expertise.
+              {data.specializationsSubtitle}
             </p>
-          </motion.div>
-
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
-          >
-            {[
-              {
-                icon: Code,
-                title: "Tech Hiring",
-                desc: "Software engineers, developers, and IT professionals",
-              },
-              {
-                icon: Calculator,
-                title: "Finance Hiring",
-                desc: "Financial analysts, accountants, and banking experts",
-              },
-              {
-                icon: Users,
-                title: "Non-Tech Hiring",
-                desc: "Marketing, sales, and operations professionals",
-              },
-              {
-                icon: Heart,
-                title: "Healthcare Hiring",
-                desc: "Medical professionals and healthcare specialists",
-              },
-            ].map((category, index) => (
-              <motion.div key={index} variants={fadeInUp}>
-                <Card className="h-full hover:shadow-lg transition-all duration-300 hover:-translate-y-2 border-slate-200">
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {data.specializations?.map((category: any) => {
+              const Icon = iconMap[category.icon] || Code;
+              return (
+                <Card
+                  key={category.title}
+                  className="h-full hover:shadow-lg transition-all duration-300 hover:-translate-y-2 border-slate-200"
+                >
                   <CardHeader className="text-center">
                     <div className="mx-auto w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mb-4">
-                      <category.icon className="h-8 w-8 text-teal-600" />
+                      <Icon className="h-8 w-8 text-teal-600" />
                     </div>
                     <CardTitle className="text-slate-800">
                       {category.title}
@@ -344,154 +188,92 @@ export default function HomePage() {
                     </Button>
                   </CardContent>
                 </Card>
-              </motion.div>
-            ))}
-          </motion.div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* Job Roles Grid */}
       <section className="py-20 bg-slate-50">
         <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
+          <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-slate-800 mb-4">
-              Popular Job Roles
+              {data.jobsTitle}
             </h2>
             <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-              Discover opportunities in high-demand positions across various
-              industries.
+              {data.jobsSubtitle}
             </p>
-          </motion.div>
-
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {[
-              {
-                title: "Data Analyst",
-                company: "Tech Corp",
-                salary: "$70k - $90k",
-                type: "Full-time",
-              },
-              {
-                title: "Frontend Developer",
-                company: "StartupXYZ",
-                salary: "$80k - $120k",
-                type: "Remote",
-              },
-              {
-                title: "Backend Developer",
-                company: "Enterprise Inc",
-                salary: "$90k - $130k",
-                type: "Hybrid",
-              },
-              {
-                title: "Product Manager",
-                company: "Innovation Labs",
-                salary: "$100k - $140k",
-                type: "Full-time",
-              },
-              {
-                title: "UX Designer",
-                company: "Design Studio",
-                salary: "$75k - $110k",
-                type: "Remote",
-              },
-              {
-                title: "DevOps Engineer",
-                company: "Cloud Solutions",
-                salary: "$95k - $135k",
-                type: "Hybrid",
-              },
-            ].map((job, index) => (
-              <motion.div key={index} variants={fadeInUp}>
-                <Card className="h-full hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-white border-slate-200">
-                  <CardHeader>
-                    <div className="flex justify-between items-start mb-2">
-                      <CardTitle className="text-slate-800">
-                        {job.title}
-                      </CardTitle>
-                      <Badge
-                        variant="secondary"
-                        className="bg-teal-100 text-teal-700"
-                      >
-                        {job.type}
-                      </Badge>
-                    </div>
-                    <CardDescription className="text-slate-600">
-                      {job.company}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-lg font-semibold text-teal-600 mb-4">
-                      {job.salary}
-                    </p>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        className="flex-1 bg-teal-600 hover:bg-teal-700"
-                      >
-                        View CVs
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="flex-1 border-teal-600 text-teal-600 hover:bg-teal-50 bg-transparent"
-                      >
-                        Apply Now
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {data.featuredJobs?.map((job: any) => (
+              <Card
+                key={job._id}
+                className="h-full hover:shadow-lg transition-all duration-300 hover:-translate-y-1 bg-white border-slate-200"
+              >
+                <CardHeader>
+                  <div className="flex justify-between items-start mb-2">
+                    <CardTitle className="text-slate-800">
+                      {job.title}
+                    </CardTitle>
+                    <Badge
+                      variant="secondary"
+                      className="bg-teal-100 text-teal-700"
+                    >
+                      {job.jobType}
+                    </Badge>
+                  </div>
+                  <CardDescription className="text-slate-600">
+                    {job.company}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-lg font-semibold text-teal-600 mb-4">
+                    {job.salary}
+                  </p>
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      className="flex-1 bg-teal-600 hover:bg-teal-700"
+                    >
+                      View CVs
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="flex-1 border-teal-600 text-teal-600 hover:bg-teal-50 bg-transparent"
+                    >
+                      Apply Now
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section className="py-20 px-20 bg-white">
-        <div className="container">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-16">
             <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">
-              Why Choose TalentBridge
+              {data.featuresTitle}
             </h2>
             <p className="mt-4 text-lg text-gray-600">
-              Advanced features that set us apart from traditional recruitment
+              {data.featuresSubtitle}
             </p>
-          </motion.div>
-
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: index * 0.1 }}
-                viewport={{ once: true }}
-                whileHover={{ y: -5 }}
-              >
-                <Card className="h-full hover:shadow-lg transition-all duration-300">
+            {data.features?.map((feature: any) => {
+              const Icon = iconMap[feature.icon] || Shield;
+              return (
+                <Card
+                  key={feature.title}
+                  className="h-full hover:shadow-lg transition-all duration-300"
+                >
                   <CardHeader>
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-teal-100">
-                        <feature.icon className="h-6 w-6 text-teal-600" />
+                        <Icon className="h-6 w-6 text-teal-600" />
                       </div>
                       <Badge variant="secondary">{feature.badge}</Badge>
                     </div>
@@ -503,259 +285,120 @@ export default function HomePage() {
                     </CardDescription>
                   </CardContent>
                 </Card>
-              </motion.div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Testimonials */}
       <section className="py-20 bg-slate-50">
         <div className="container">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
+          <div className="text-center mb-16">
             <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">
-              What Our Clients Say
+              {data.testimonialsTitle}
             </h2>
             <p className="mt-4 text-lg text-gray-600">
-              Trusted by companies and professionals worldwide
+              {data.testimonialsSubtitle}
             </p>
-          </motion.div>
+          </div>
+          <TestimonialCarousel testimonials={data.testimonials} />
+        </div>
+      </section>
 
-          <div className="max-w-4xl mx-auto">
-            <motion.div
-              key={currentIndex}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.5 }}
-            >
-              <Card className="border-none shadow-lg">
-                <CardContent className="p-8 text-center">
-                  <div className="flex justify-center mb-4">
-                    {[...Array(testimonials[currentIndex].rating)].map(
-                      (_, i) => (
-                        <Star
-                          key={i}
-                          className="h-5 w-5 fill-yellow-400 text-yellow-400"
-                        />
-                      )
-                    )}
-                  </div>
+      <ClientLogos
+        title={data.clientLogosTitle}
+        subtitle={data.clientLogosSubtitle}
+        logos={data.clientLogos}
+      />
 
-                  <blockquote className="text-lg text-gray-700 mb-6 italic">
-                    "{testimonials[currentIndex].content}"
-                  </blockquote>
-
-                  <div className="flex items-center justify-center space-x-4">
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage
-                        src={
-                          testimonials[currentIndex].avatar ||
-                          "/placeholder.svg"
-                        }
-                      />
-                      <AvatarFallback>
-                        {testimonials[currentIndex].name
-                          .split(" ")
-                          .map((n) => n[0])
-                          .join("")}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="text-left">
-                      <p className="font-semibold text-gray-900">
-                        {testimonials[currentIndex].name}
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        {testimonials[currentIndex].role} at{" "}
-                        {testimonials[currentIndex].company}
-                      </p>
+      <section className="py-20 bg-slate-50">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-slate-800 mb-4">
+              {data.blogTitle}
+            </h2>
+            <p className="text-xl text-slate-600 max-w-2xl mx-auto">
+              {data.blogSubtitle}
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {data.featuredPosts?.map((post: any) => (
+              <Card
+                key={post._id}
+                className="h-full bg-white border-slate-200 hover:shadow-lg transition-all duration-300"
+              >
+                <CardHeader>
+                  <div className="flex items-center justify-between mb-2">
+                    <Badge
+                      variant="secondary"
+                      className="bg-teal-100 text-teal-700"
+                    >
+                      {post.category}
+                    </Badge>
+                    <div className="flex items-center text-sm text-slate-500">
+                      <Calendar className="h-4 w-4 mr-1" />
+                      {new Date(post.date).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })}
                     </div>
+                  </div>
+                  <CardTitle className="text-slate-800 hover:text-teal-600 transition-colors">
+                    <Link href={`/blog/${post.slug.current}`}>
+                      {post.title}
+                    </Link>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-slate-600 mb-4">
+                    {post.excerpt}
+                  </CardDescription>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-slate-500">
+                      {post.readTime}
+                    </span>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      size="sm"
+                      className="text-teal-600 hover:text-teal-700 hover:bg-teal-50"
+                    >
+                      <Link href={`/blog/${post.slug.current}`}>
+                        Read More
+                        <ArrowRight className="ml-1 h-4 w-4" />
+                      </Link>
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
-
-            <div className="flex justify-center mt-8 space-x-2">
-              {testimonials.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentIndex(index)}
-                  className={`h-2 w-2 rounded-full transition-colors ${
-                    index === currentIndex ? "bg-teal-600" : "bg-gray-300"
-                  }`}
-                />
-              ))}
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Client Logos */}
-      <ClientLogos />
-
-      {/* Blog Preview */}
-      <section className="py-20 bg-slate-50">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl font-bold text-slate-800 mb-4">
-              Latest Insights
-            </h2>
-            <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-              Stay updated with the latest trends in recruitment and career
-              development.
-            </p>
-          </motion.div>
-
-          <motion.div
-            variants={staggerContainer}
-            initial="initial"
-            whileInView="animate"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-8"
-          >
-            {[
-              {
-                title: "Top 10 Tech Skills in Demand for 2024",
-                excerpt:
-                  "Discover the most sought-after technical skills that employers are looking for this year.",
-                category: "Tech Trends",
-                date: "Dec 15, 2023",
-                readTime: "5 min read",
-              },
-              {
-                title: "How to Ace Your Remote Job Interview",
-                excerpt:
-                  "Essential tips and best practices for succeeding in virtual interviews and landing remote positions.",
-                category: "Career Tips",
-                date: "Dec 12, 2023",
-                readTime: "7 min read",
-              },
-              {
-                title: "Building Diverse and Inclusive Teams",
-                excerpt:
-                  "Strategies for employers to create more diverse hiring practices and inclusive workplace cultures.",
-                category: "HR Insights",
-                date: "Dec 10, 2023",
-                readTime: "6 min read",
-              },
-            ].map((post, index) => (
-              <motion.div key={index} variants={fadeInUp}>
-                <Card className="h-full bg-white border-slate-200 hover:shadow-lg transition-all duration-300">
-                  <CardHeader>
-                    <div className="flex items-center justify-between mb-2">
-                      <Badge
-                        variant="secondary"
-                        className="bg-teal-100 text-teal-700"
-                      >
-                        {post.category}
-                      </Badge>
-                      <div className="flex items-center text-sm text-slate-500">
-                        <Calendar className="h-4 w-4 mr-1" />
-                        {post.date}
-                      </div>
-                    </div>
-                    <CardTitle className="text-slate-800 hover:text-teal-600 transition-colors">
-                      {post.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <CardDescription className="text-slate-600 mb-4">
-                      {post.excerpt}
-                    </CardDescription>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-slate-500">
-                        {post.readTime}
-                      </span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-teal-600 hover:text-teal-700 hover:bg-teal-50"
-                      >
-                        Read More
-                        <ArrowRight className="ml-1 h-4 w-4" />
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* FAQ Section */}
-      <section className="py-20 px-5 bg-white">
+      <section className="py-20 bg-white">
         <div className="container">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true }}
-            className="max-w-5xl mx-auto"
-          >
+          <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12">
               <h2 className="text-3xl font-bold text-gray-900 mb-4">
-                Frequently Asked Questions
+                {data.faqTitle}
               </h2>
-              <p className="text-lg text-gray-600">
-                Quick answers to common questions
-              </p>
+              <p className="text-lg text-gray-600">{data.faqSubtitle}</p>
             </div>
-
             <div className="space-y-6">
-              {[
-                {
-                  question: "How long does the recruitment process take?",
-                  answer:
-                    "Our average time to hire is 18 days, but this can vary depending on the role complexity and your specific requirements.",
-                },
-                {
-                  question: "What industries do you specialize in?",
-                  answer:
-                    "We specialize in technology, finance, healthcare, and consulting, with deep expertise in technical roles and executive positions.",
-                },
-                {
-                  question: "Do you offer any guarantees?",
-                  answer:
-                    "Yes, we offer a 90-day replacement guarantee. If a placed candidate doesn't work out within 90 days, we'll find a replacement at no additional cost.",
-                },
-                {
-                  question: "How much do your services cost?",
-                  answer:
-                    "Our pricing varies by service type and role level. Contact us for a customized quote based on your specific needs.",
-                },
-              ].map((faq, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                >
-                  <Card>
-                    <CardContent className="px-6">
-                      <h3 className="text-lg font-semibold mb-2">
-                        {faq.question}
-                      </h3>
-                      <p className="text-gray-600">{faq.answer}</p>
-                    </CardContent>
-                  </Card>
-                </motion.div>
+              {data.faqs?.map((faq: any) => (
+                <Card key={faq.question}>
+                  <CardContent className="p-6">
+                    <h3 className="text-lg font-semibold mb-2">
+                      {faq.question}
+                    </h3>
+                    <p className="text-gray-600">{faq.answer}</p>
+                  </CardContent>
+                </Card>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
     </div>

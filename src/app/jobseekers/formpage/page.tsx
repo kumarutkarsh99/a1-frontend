@@ -83,7 +83,7 @@ export default function JobSeekersPage() {
 
     try {
       const response = await axios.post(
-        "http://16.171.117.2:3000/common/addcandidate",
+        "http://16.171.117.2:3000/candidate/createCandidate",
         formPayload,
         {
           headers: {
