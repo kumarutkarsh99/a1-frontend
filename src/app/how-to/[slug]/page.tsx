@@ -4,11 +4,13 @@ import { Metadata } from "next";
 import Image from "next/image";
 import { PortableText } from "@portabletext/react";
 
-type Props = { params: { slug: string } };
+type Props = {
+  params: { slug: string };
+  searchParams: { [key: string]: string | string[] | undefined };
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const howTo = await getHowToBySlug(slug);
+  const howTo = await getHowToBySlug(params.slug);
 
   const howToSchema = {
     "@context": "https://schema.org",
@@ -39,8 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function HowToPage({ params }: Props) {
-  const { slug } = await params;
-  const howTo = await getHowToBySlug(slug);
+  const howTo = await getHowToBySlug(params.slug);
 
   return (
     <main className="bg-white py-20">

@@ -4,11 +4,12 @@ import { Metadata } from "next";
 import { Star } from "lucide-react";
 import { PortableText } from "@portabletext/react";
 
-type Props = { params: { slug: string } };
-
+type Props = {
+  params: { slug: string };
+  searchParams: { [key: string]: string | string[] | undefined };
+};
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const review = await getReviewBySlug(slug);
+  const review = await getReviewBySlug(params.slug);
 
   const reviewSchema = {
     "@context": "https://schema.org",
@@ -44,8 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ReviewPage({ params }: Props) {
-  const { slug } = await params;
-  const review = await getReviewBySlug(slug);
+  const review = await getReviewBySlug(params.slug);
 
   return (
     <main className="bg-white py-20">

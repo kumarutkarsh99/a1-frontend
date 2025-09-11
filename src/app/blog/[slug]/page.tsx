@@ -14,11 +14,11 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 
 type Props = {
   params: { slug: string };
+  searchParams: { [key: string]: string | string[] | undefined };
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const post = await getBlogPostBySlug(slug);
+  const post = await getBlogPostBySlug(params.slug);
 
   if (!post) {
     return { title: "Post Not Found" };
@@ -56,8 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BlogPostPage({ params }: Props) {
-  const { slug } = await params;
-  const post = await getBlogPostBySlug(slug);
+  const post = await getBlogPostBySlug(params.slug);
 
   if (!post) {
     return <div>Post not found.</div>;

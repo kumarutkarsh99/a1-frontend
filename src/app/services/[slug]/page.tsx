@@ -32,11 +32,11 @@ const iconMap: { [key: string]: React.ElementType } = {
 
 type Props = {
   params: { slug: string };
+  searchParams: { [key: string]: string | string[] | undefined };
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const data = await getServiceBySlug(slug);
+  const data = await getServiceBySlug(params.slug);
   if (!data) {
     return { title: "Service Not Found" };
   }
@@ -74,8 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ServicesPage({ params }: Props) {
-  const { slug } = await params;
-  const data = await getServiceBySlug(slug);
+  const data = await getServiceBySlug(params.slug);
 
   return (
     <div className="min-h-screen bg-white pt-16">
