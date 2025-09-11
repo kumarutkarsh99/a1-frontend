@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack --port 8080",
-    "build": "ts-node ./scripts/generate-redirects.js && next build",
+    "build": "ts-node --project ./tsconfig.node.json ./scripts/generate-redirects.ts && next build",
     "start": "next start",
     "lint": "next lint"
   },
